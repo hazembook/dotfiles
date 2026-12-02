@@ -80,6 +80,9 @@ vim.pack.add({
   gh("yousefhadder/markdown-plus.nvim"),
   gh("adibhanna/nvim-notes"),
   gh("OXY2DEV/markview.nvim"),
+
+  -- Zotero citations (requires Zotero 8+ and sqlite3)
+  gh("jalvesaq/zotcite"),
 })
 
 -- ---------------------------------------------------------------------------
@@ -288,10 +291,15 @@ end
 -- markdown editing helpers
 require("markdown-plus").setup({})
 
+-- Zotero citation integration (filetype plugin, no lazy loading needed)
+require("zotcite").setup({})
+
 -- markview.nvim (Markdown, Typst, LaTeX in-buffer preview)
+-- Preview is opt-in (<leader>mt); do not render on open.
 pcall(function()
   require("markview").setup({
     preview = {
+      enable = false,
       filetypes = { "markdown", "typst", "latex" },
       icon_provider = "mini",
     },

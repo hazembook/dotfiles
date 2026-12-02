@@ -111,6 +111,10 @@
     "vimtex": {
       "rev": "42dcf1699e45725bd3b366ecab2ae06f6e0f8118",
       "src": "https://github.com/lervag/vimtex"
+    },
+    "zotcite": {
+      "rev": "f57a5ebc67bd7768da1abd5ba270ec7426b32c6a",
+      "src": "https://github.com/jalvesaq/zotcite"
     }
   }
 }

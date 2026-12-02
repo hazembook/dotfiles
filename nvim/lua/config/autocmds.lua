@@ -54,13 +54,13 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
--- In-buffer rendering conceal & buffer-local keymaps (Markdown, Typst, LaTeX)
+-- Markup starts raw; Markview raises conceallevel when preview is enabled.
 vim.api.nvim_create_autocmd("FileType", {
-  desc = "Enable conceallevel and buffer keymaps for markup rendering",
+  desc = "Start markup raw and set buffer-local keymaps",
   group = vim.api.nvim_create_augroup("markup-conceal", { clear = true }),
   pattern = { "markdown", "typst", "tex", "latex" },
   callback = function(args)
-    vim.opt_local.conceallevel = 2
+    vim.opt_local.conceallevel = 0
 
     vim.keymap.set("n", "<leader>mt", "<cmd>Markview toggle<cr>", { buffer = args.buf, desc = "Toggle markup preview" })
     vim.keymap.set("n", "<leader>ms", "<cmd>Markview splitToggle<cr>", { buffer = args.buf, desc = "Toggle splitview markup preview" })
