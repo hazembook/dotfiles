@@ -431,7 +431,7 @@ binds {
     // === Screenshots ===
     Mod+S      { screenshot-screen; }
     Ctrl+Alt+S { screenshot-window; }
-    Alt+S      { screenshot; }
+    Alt+S      { spawn-sh "flameshot gui"; }
 
     // === System Controls ===
     Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
