@@ -60,6 +60,11 @@ if [ -n "${SSH_CONNECTION-}" ] && command -v systemctl >/dev/null 2>&1 && [ -z "
     unset _env_key _env_val
 fi
 
+export GPG_TTY="$(tty 2>/dev/null)"
+if [ -n "${SSH_CONNECTION-}" ]; then
+    export PINENTRY_USER_DATA="USE_TTY=1"
+fi
+
 # --- 2. SHELL OPTIONS & BEHAVIOR ---
 set -o vi # Enable vi mode keybindings
 
@@ -507,3 +512,5 @@ cpp_watch() {
 [ -x "$(command -v jj)" ] && source <(jj util completion bash)
 if command -v mise &>/dev/null; then eval "$(mise activate bash)"; fi
 [ -x "$(command -v atuin)" ] && eval "$(atuin init bash --disable-up-arrow)"
+
+. "$HOME/.config/laravel-cli/env.sh"

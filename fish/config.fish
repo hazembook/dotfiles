@@ -54,6 +54,11 @@ if set -q SSH_CONNECTION; and command -q systemctl; and not set -q WAYLAND_DISPL
     end
 end
 
+set -gx GPG_TTY (tty 2>/dev/null)
+if set -q SSH_CONNECTION
+    set -gx PINENTRY_USER_DATA "USE_TTY=1"
+end
+
 # --- 3. SAFE PATH MANAGEMENT ---
 function add_to_path
     for dir in $argv
