@@ -5,9 +5,9 @@
 -- Add/remove specs below, then `:restart`.
 
 local gh = function(repo) return "https://github.com/" .. repo end
+local is_termux = vim.g.is_termux
 
--- Build hooks (replaces lazy.nvim `build = ...`).
--- Must be registered BEFORE vim.pack.add() so first installs trigger them.
+-- Guard build hooks when tools aren't installed
 vim.api.nvim_create_autocmd("PackChanged", {
   group = vim.api.nvim_create_augroup("pack-build-hooks", { clear = true }),
   callback = function(ev)
@@ -16,11 +16,17 @@ vim.api.nvim_create_autocmd("PackChanged", {
       return
     end
     if name == "telescope-fzf-native.nvim" then
-      local code = vim.system({ "make" }, { cwd = ev.data.path }):wait()
-      if code ~= 0 then
-        vim.notify("telescope-fzf-native.nvim: `make` failed (exit " .. code .. ")", vim.log.levels.ERROR)
+      if vim.fn.executable("make") ~= 1 then
+        return
+      end
+      local res = vim.system({ "make" }, { cwd = ev.data.path }):wait()
+      if res.code ~= 0 then
+        vim.notify("telescope-fzf-native.nvim: `make` failed (exit " .. res.code .. ")", vim.log.levels.ERROR)
       end
     elseif name == "nvim-treesitter" then
+      if is_termux and vim.fn.executable("tree-sitter") ~= 1 then
+        return
+      end
       local ok, err = pcall(function()
         require("nvim-treesitter").update()
       end)
@@ -31,7 +37,7 @@ vim.api.nvim_create_autocmd("PackChanged", {
   end,
 })
 
-vim.pack.add({
+local plugins = {
   -- colorscheme
   gh("ellisonleao/gruvbox.nvim"),
 
@@ -52,7 +58,7 @@ vim.pack.add({
   gh("nvim-telescope/telescope-fzf-native.nvim"),
 
   -- completion
-  { src = gh("saghen/blink.cmp"), version = vim.version.range("1.*") },
+  { src = gh("saghen/blink.cmp"),                version = vim.version.range("1.*") },
   gh("rafamadriz/friendly-snippets"),
 
   -- LSP config source (provides lsp/*.lua for vim.lsp.config, no setup() call)
@@ -69,21 +75,27 @@ vim.pack.add({
   gh("mbbill/undotree"),
   gh("j-hui/fidget.nvim"),
 
-  -- debugger (nvim-dap-view replaces archived nvim-dap-ui; nvim-nio dropped)
-  gh("mfussenegger/nvim-dap"),
-  { src = gh("igorlfs/nvim-dap-view"), version = vim.version.range("1.*") },
-  gh("leoluz/nvim-dap-go"),
-
   -- languages / tools
-  gh("akinsho/flutter-tools.nvim"),
   gh("lervag/vimtex"),
   gh("yousefhadder/markdown-plus.nvim"),
   gh("adibhanna/nvim-notes"),
   gh("OXY2DEV/markview.nvim"),
+}
 
-  -- Zotero citations (requires Zotero 8+ and sqlite3)
-  gh("jalvesaq/zotcite"),
-})
+if not is_termux then
+  vim.list_extend(plugins, {
+    -- debugger
+    gh("mfussenegger/nvim-dap"),
+    { src = gh("igorlfs/nvim-dap-view"), version = vim.version.range("1.*") },
+    gh("leoluz/nvim-dap-go"),
+
+    -- desktop-only languages / tools
+    gh("akinsho/flutter-tools.nvim"),
+    gh("jalvesaq/zotcite"),
+  })
+end
+
+vim.pack.add(plugins)
 
 -- ---------------------------------------------------------------------------
 -- Plugin setup (replaces lazy.nvim `opts` / `config`). Order: libs first.
@@ -141,9 +153,11 @@ require("snacks").setup({
 -- diagnostics list
 require("trouble").setup({})
 vim.keymap.set("n", "<leader>xx", "<cmd>Trouble diagnostics toggle<cr>", { desc = "Diagnostics (Trouble)" })
-vim.keymap.set("n", "<leader>xX", "<cmd>Trouble diagnostics toggle filter.buf=0<cr>", { desc = "Buffer Diagnostics (Trouble)" })
+vim.keymap.set("n", "<leader>xX", "<cmd>Trouble diagnostics toggle filter.buf=0<cr>",
+  { desc = "Buffer Diagnostics (Trouble)" })
 vim.keymap.set("n", "<leader>cs", "<cmd>Trouble symbols toggle focus=false<cr>", { desc = "Symbols (Trouble)" })
-vim.keymap.set("n", "<leader>cl", "<cmd>Trouble lsp toggle focus=false win.position=right<cr>", { desc = "LSP (Trouble)" })
+vim.keymap.set("n", "<leader>cl", "<cmd>Trouble lsp toggle focus=false win.position=right<cr>",
+  { desc = "LSP (Trouble)" })
 vim.keymap.set("n", "<leader>xL", "<cmd>Trouble loclist toggle<cr>", { desc = "Location List (Trouble)" })
 vim.keymap.set("n", "<leader>xQ", "<cmd>Trouble qflist toggle<cr>", { desc = "Quickfix List (Trouble)" })
 
@@ -273,26 +287,25 @@ pcall(function()
   end
 end)
 
--- flutter
-require("flutter-tools").setup({})
+if not is_termux then
+  require("flutter-tools").setup({})
 
--- debugger (auto_toggle replaces the manual dap-ui open/close listeners)
-do
   require("dap-go").setup()
   require("dap-view").setup({ auto_toggle = true })
-
   local dap = require("dap")
   vim.keymap.set("n", "<leader>db", dap.toggle_breakpoint, { desc = "Toggle breakpoint" })
   vim.keymap.set("n", "<leader>dt", dap.terminate, { desc = "Terminate session" })
   vim.keymap.set("n", "<leader>dc", dap.continue, { desc = "Continue" })
   vim.keymap.set("n", "<leader>dr", "<cmd>DapViewToggle<cr>", { desc = "Toggle debugger view" })
+
+  require("zotcite").setup({})
+
+  vim.g.vimtex_view_method = "zathura"
 end
+
 
 -- markdown editing helpers
 require("markdown-plus").setup({})
-
--- Zotero citation integration (filetype plugin, no lazy loading needed)
-require("zotcite").setup({})
 
 -- markview.nvim (Markdown, Typst, LaTeX in-buffer preview)
 -- Preview is opt-in (<leader>mt); do not render on open.
@@ -307,7 +320,6 @@ pcall(function()
 end)
 
 -- latex
-vim.g.vimtex_view_method = "zathura"
 vim.g.vimtex_compiler_method = "tectonic"
 vim.g.vimtex_compiler_tectonic = {
   options = { "--synctex", "--keep-logs", "--keep-intermediates" },

@@ -16,8 +16,12 @@ vim.keymap.set("n", "N", "Nzzzv")
 -- greatest remap ever
 vim.keymap.set("x", "<leader>p", [["_dP]])
 
+-- Visual yank keeps cursor where the selection ended (downward -> bottom, upward -> top)
+vim.keymap.set("x", "y", "ygv<Esc>", { desc = "Yank without jumping back to start" })
+
 -- next greatest remap ever : asbjornHaland
-vim.keymap.set({ "n", "v" }, "<leader>y", [["+y]])
+vim.keymap.set("n", "<leader>y", [["+y]])
+vim.keymap.set("x", "<leader>y", [["+ygv<Esc>]])
 vim.keymap.set("n", "<leader>Y", [["+Y]])
 
 vim.keymap.set({ "n", "v" }, "<leader>d", [["_d]])
@@ -40,7 +44,9 @@ vim.keymap.set("n", "<leader>cx", "<cmd>!chmod +x %<CR>", { silent = true })
 
 vim.keymap.set("n", "<leader><leader>", "<cmd>restart<CR>", { desc = "Restart Neovim in-place" })
 
-vim.keymap.set('n', '<leader>fl', ':Telescope flutter commands<CR>')
+if not vim.g.is_termux then
+  vim.keymap.set("n", "<leader>fl", ":Telescope flutter commands<CR>")
+end
 
 
 vim.keymap.set("n", "gd", vim.lsp.buf.definition)

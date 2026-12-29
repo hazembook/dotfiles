@@ -1,11 +1,11 @@
 -- Highlight when yanking (copying) text
 --  Try it with `yap` in normal mode
---  See `:help vim.highlight.on_yank()`
+--  See `:help vim.hl.hl_op()`
 vim.api.nvim_create_autocmd("TextYankPost", {
   desc = "Highlight when yanking (copying) text",
   group = vim.api.nvim_create_augroup("kickstart-highlight-yank", { clear = true }),
   callback = function()
-    vim.hl.on_yank()
+    vim.hl.hl_op()
   end,
 })
 
@@ -63,6 +63,7 @@ vim.api.nvim_create_autocmd("FileType", {
     vim.opt_local.conceallevel = 0
 
     vim.keymap.set("n", "<leader>mt", "<cmd>Markview toggle<cr>", { buffer = args.buf, desc = "Toggle markup preview" })
-    vim.keymap.set("n", "<leader>ms", "<cmd>Markview splitToggle<cr>", { buffer = args.buf, desc = "Toggle splitview markup preview" })
+    vim.keymap.set("n", "<leader>ms", "<cmd>Markview splitToggle<cr>",
+      { buffer = args.buf, desc = "Toggle splitview markup preview" })
   end,
 })
