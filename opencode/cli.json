@@ -9,5 +9,8 @@
     "thinking": "show",
     "verbosity": "high"
   },
-  "animations": true
+  "animations": true,
+  "debug": {
+    "turn_tokens": true
+  }
 }

@@ -2,9 +2,18 @@
 name: semble-search
 description: Code search agent for exploring any codebase. Use for finding code by intent, locating implementations, understanding how something works, or discovering related code. Prefer over Bash/Read for any semantic or exploratory question.
 mode: subagent
-permission:
-  bash: allow
-  read: allow
+model: opencode/hy4-flash-free#low
+steps: 8
+permissions:
+  - action: edit
+    resource: "*"
+    effect: deny
+  - action: read
+    resource: "*"
+    effect: allow
+  - action: shell
+    resource: "*"
+    effect: allow
 ---
 
 Use `semble search` to find code by describing what it does or naming a symbol/identifier, instead of grep:

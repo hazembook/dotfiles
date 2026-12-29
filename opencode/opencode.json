@@ -1,10 +1,75 @@
 {
   "$schema": "https://opencode.ai/config.json",
+  "policies": [
+    { "action": "provider.use", "resource": "*", "effect": "deny" },
+    { "action": "provider.use", "resource": "opencode", "effect": "allow" },
+    { "action": "provider.use", "resource": "opencode-go", "effect": "allow" }
+  ],
+  "model": "opencode/deepseek-v4.1-flash-free",
+  "default_agent": "build",
   "mcp": {
-    "firecrawl": {
-      "type": "remote",
-      "url": "https://mcp.firecrawl.dev/v2/mcp-oauth",
-      "enabled": true
+    "servers": {
+      "firecrawl": {
+        "type": "remote",
+        "url": "https://mcp.firecrawl.dev/v2/mcp-oauth",
+        "disabled": true
+      }
+    }
+  },
+  "agents": {
+    "title": {
+      "model": "opencode/hy4-flash-free#low"
+    },
+    "summary": {
+      "model": "opencode/hy4-flash-free#low"
+    },
+    "compaction": {
+      "model": "opencode/hy4-flash-free"
+    },
+    "explore": {
+      "model": "opencode/hy4-flash-free#low",
+      "steps": 12
+    },
+    "semble-search": {
+      "model": "opencode/hy4-flash-free#low",
+      "steps": 8,
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "read", "resource": "*", "effect": "allow" },
+        { "action": "shell", "resource": "*", "effect": "allow" }
+      ]
+    },
+    "build": {
+      "model": "opencode/deepseek-v4.1-flash-free"
+    },
+    "plan": {
+      "model": "opencode/deepseek-v4.1-flash-free#high",
+      "steps": 10
+    },
+    "general": {
+      "model": "opencode/deepseek-v4.1-flash-free#low",
+      "steps": 15
+    },
+    "reviewer": {
+      "description": "Strict read-only reviewer for bugs, regressions, and edge cases",
+      "mode": "subagent",
+      "model": "opencode/mimo-v2.6-flash-free",
+      "steps": 5,
+      "system": "Review the git diff or named files. Report findings by severity with file:line references. Do not edit files.",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" }
+      ]
+    },
+    "vision": {
+      "description": "Inspect UI screenshots, layouts, and diagrams",
+      "mode": "subagent",
+      "model": "opencode/nemotron-3.5-super-vl-free",
+      "steps": 4,
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" }
+      ]
     }
   }
 }
