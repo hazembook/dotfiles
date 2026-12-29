@@ -58,7 +58,7 @@ gestures {
 input {
     keyboard {
         xkb {
-            options "grp:alt_shift_toggle"
+            options "grp:alt_space_toggle"
 			layout "us, ara"
         }
         numlock
@@ -429,9 +429,9 @@ binds {
     Mod+Shift+Equal { set-window-height "+10%"; }
     
     // === Screenshots ===
-    Mod+S      { screenshot-screen; }
-    Ctrl+Alt+S { screenshot-window; }
-    Alt+S      { spawn-sh "flameshot gui"; }
+    Alt+S { spawn-sh "noctalia msg screenshot-fullscreen"; }
+    Alt+W { spawn-sh "noctalia msg screenshot-region"; }
+    Alt+A { spawn-sh "noctalia msg screenshot-annotate"; }
 
     // === System Controls ===
     Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
