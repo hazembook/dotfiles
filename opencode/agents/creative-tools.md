@@ -2,7 +2,7 @@
 name: creative-tools
 description: CLI operator for local ArtCraft apps (CAD, PDF, Word, spreadsheets, slides, UI design, photo, vector) and OpenCADStudio (2D/3D DWG/DXF). Use when inspecting, converting, scripting, or editing documents, PDFs, images, SVGs, decks, spreadsheets, or CAD files.
 mode: subagent
-model: opencode/hy4-flash-free#low
+model: opencode-go/hy4-flash#low
 steps: 10
 permissions:
   - action: read

@@ -2,10 +2,9 @@
   "$schema": "https://opencode.ai/config.json",
   "policies": [
     { "action": "provider.use", "resource": "*", "effect": "deny" },
-    { "action": "provider.use", "resource": "opencode", "effect": "allow" },
     { "action": "provider.use", "resource": "opencode-go", "effect": "allow" }
   ],
-  "model": "opencode/deepseek-v4.1-flash-free",
+  "model": "opencode-go/deepseek-v4.1-flash",
   "default_agent": "build",
   "mcp": {
     "servers": {
@@ -18,20 +17,20 @@
   },
   "agents": {
     "title": {
-      "model": "opencode/hy4-flash-free#low"
+      "model": "opencode-go/hy4-flash#low"
     },
     "summary": {
-      "model": "opencode/hy4-flash-free#low"
+      "model": "opencode-go/hy4-flash#low"
     },
     "compaction": {
-      "model": "opencode/hy4-flash-free"
+      "model": "opencode-go/hy4-flash#low"
     },
     "explore": {
-      "model": "opencode/hy4-flash-free#low",
+      "model": "opencode-go/hy4-flash#low",
       "steps": 12
     },
     "semble-search": {
-      "model": "opencode/hy4-flash-free#low",
+      "model": "opencode-go/hy4-flash#low",
       "steps": 8,
       "permissions": [
         { "action": "edit", "resource": "*", "effect": "deny" },
@@ -39,33 +38,62 @@
         { "action": "shell", "resource": "*", "effect": "allow" }
       ]
     },
+    "creative-tools": {
+      "model": "opencode-go/hy4-flash#low",
+      "steps": 10,
+      "permissions": [
+        { "action": "read", "resource": "*", "effect": "allow" },
+        { "action": "shell", "resource": "*", "effect": "allow" }
+      ]
+    },
     "build": {
-      "model": "opencode/deepseek-v4.1-flash-free"
+      "model": "opencode-go/deepseek-v4.1-flash#high"
     },
     "plan": {
-      "model": "opencode/deepseek-v4.1-flash-free#high",
-      "steps": 10
+      "model": "opencode-go/glm-5.3#high",
+      "steps": 12
     },
     "general": {
-      "model": "opencode/deepseek-v4.1-flash-free#low",
+      "model": "opencode-go/hy4-flash#low",
       "steps": 15
     },
-    "reviewer": {
-      "description": "Strict read-only reviewer for bugs, regressions, and edge cases",
+    "vision": {
+      "description": "Inspect UI screenshots, layouts, and diagrams privately and return text findings",
       "mode": "subagent",
-      "model": "opencode/mimo-v2.6-flash-free",
+      "model": "opencode-go/glm-5.3-flash#high",
       "steps": 5,
-      "system": "Review the git diff or named files. Report findings by severity with file:line references. Do not edit files.",
       "permissions": [
         { "action": "edit", "resource": "*", "effect": "deny" },
         { "action": "shell", "resource": "*", "effect": "deny" }
       ]
     },
-    "vision": {
-      "description": "Inspect UI screenshots, layouts, and diagrams",
+    "reviewer": {
+      "description": "Strict read-only reviewer for bugs, regressions, and edge cases",
       "mode": "subagent",
-      "model": "opencode/nemotron-3.5-super-vl-free",
+      "model": "opencode-go/glm-5.3#high",
+      "steps": 5,
+      "system": "Review the provided git diff or named files. Report findings by severity with file:line references. Do not edit files.",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" }
+      ]
+    },
+    "oracle": {
+      "description": "Escalation-only deep debugger for genuinely stuck problems (manual use only)",
+      "mode": "subagent",
+      "model": "opencode-go/kimi-k3.1-pro#max",
       "steps": 4,
+      "system": "Diagnose the root cause concisely with file:line references and propose the minimal fix. Do not edit files.",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" }
+      ]
+    },
+    "librarian": {
+      "description": "Whole-repo and full-docs reader (4M context) for cross-file audits, manual drift checks, and tracing data flows",
+      "mode": "subagent",
+      "model": "opencode-go/subq-savant-1.5",
+      "steps": 6,
       "permissions": [
         { "action": "edit", "resource": "*", "effect": "deny" },
         { "action": "shell", "resource": "*", "effect": "deny" }
